@@ -47,7 +47,7 @@ export default function Footer() {
                     <div className="mt-1 flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-2">
                         <p className="opacity-50">{site.description}</p>
                         <a
-                            href="https://buymeacoffee.com/vince115"
+                            href="https://ko-fi.com/vince115"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 dark:border-zinc-700 px-3 py-0.5 text-xs text-gray-500 dark:text-gray-400 hover:text-amber-600 hover:border-amber-500 dark:hover:text-amber-400 transition-colors"
