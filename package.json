@@ -13,7 +13,10 @@
     "content:post": "tsx scripts/content/create-draft.ts",
     "content:project": "tsx scripts/content/create-project.ts",
     "content:covers": "tsx scripts/content/set-project-covers.ts",
-    "content:media": "tsx scripts/content/upload-media.ts"
+    "content:media": "tsx scripts/content/upload-media.ts",
+    "cf:build": "NEXT_PUBLIC_SITE_URL=https://blog.vince115.workers.dev opennextjs-cloudflare build && node scripts/strip-worker-env.mjs",
+    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
+    "cf:deploy": "pnpm cf:build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.0.0",
@@ -28,24 +31,31 @@
     "@shikijs/transformers": "^1.0.0",
     "@upstash/redis": "^1.36.2",
     "@vercel/kv": "^3.0.0",
+    "hast-util-to-jsx-runtime": "^2.3.6",
     "lucide-react": "^0.300.0",
-    "next": "^15.0.0",
-    "next-mdx-remote": "^6.0.0",
+    "next": "^15.5.29",
     "next-themes": "^0.3.0",
     "payload": "^3.0.0",
+    "pg": "8.16.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "rehype-class-names": "^2.0.0",
     "rehype-pretty-code": "^0.13.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
+    "remark-mdx": "^3.1.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
     "sharp": "^0.33.0",
+    "shiki": "^1.29.2",
     "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/typography": "^0.5.10",
     "@types/hast": "^3.0.4",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/unist": "^3.0.3",
@@ -57,7 +67,8 @@
     "tailwindcss": "3.4.1",
     "tsx": "^4.0.0",
     "typescript": "^5",
-    "unified": "11.0.4"
+    "unified": "11.0.5",
+    "wrangler": "^4.173.1"
   },
   "packageManager": "pnpm@10.33.0"
 }

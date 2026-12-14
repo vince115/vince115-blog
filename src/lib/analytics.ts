@@ -77,7 +77,7 @@ function parseReferrer(ref: string, req: Request) {
 export async function recordVisit(r: Redis, req: Request, sid: string, ref: string) {
     const d = dayKey();
     const ua = req.headers.get("user-agent") || "";
-    const country = req.headers.get("x-vercel-ip-country") || "Unknown";
+    const country = req.headers.get("cf-ipcountry") || "Unknown";
     const referrer = parseReferrer(ref, req) || "(direct)";
 
     const p = r.pipeline();

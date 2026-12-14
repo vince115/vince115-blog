@@ -2,7 +2,8 @@ import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
-import sharp from "sharp";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { workerPg } from "./lib/worker-pg.ts";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Posts } from "./collections/Posts.ts";
@@ -13,6 +14,17 @@ import { Users } from "./collections/Users.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+// 在 Cloudflare Workers 上執行（build 與本機腳本都是 Node.js）
+const isWorker = globalThis.navigator?.userAgent === "Cloudflare-Workers";
+
+// sharp 是原生模組，Workers 無法載入；線上後台上傳圖片時不會產生縮圖
+const sharp = isWorker ? undefined : (await import("sharp")).default;
+
+const hyperdrive = isWorker
+  ? ((await getCloudflareContext({ async: true })).env as { HYPERDRIVE?: { connectionString: string } })
+      .HYPERDRIVE
+  : undefined;
 
 export default buildConfig({
   sharp,
@@ -49,15 +61,20 @@ export default buildConfig({
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
 
-  // Neon PostgreSQL（使用 pooled 連線字串）
+  // Neon PostgreSQL（使用 pooled 連線字串；Workers 上透過 Hyperdrive 連線）
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || "",
-      ssl: {
-        rejectUnauthorized: false,
-      },
-      max: 10,
-    },
+    pg: hyperdrive ? workerPg : undefined,
+    pool: hyperdrive
+      ? {
+          connectionString: hyperdrive.connectionString,
+        }
+      : {
+          connectionString: process.env.DATABASE_URL || "",
+          ssl: {
+            rejectUnauthorized: false,
+          },
+          max: 10,
+        },
   }),
 
   // Cloudflare R2（S3 相容）

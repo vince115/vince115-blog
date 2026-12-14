@@ -9,6 +9,8 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // 這些套件有 Cloudflare Workers 專用的版本，不能先打包
+  serverExternalPackages: ["jose", "pg-cloudflare"],
   images: {
     remotePatterns: [
       {

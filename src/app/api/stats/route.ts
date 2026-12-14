@@ -1,8 +1,6 @@
 // src/app/api/stats/route.ts
 import { redis, recordVisit, recordPageView } from "@/lib/analytics";
 
-export const runtime = "edge";
-
 const isDev = process.env.NODE_ENV !== "production";
 
 function getSessionId(req: Request) {
@@ -48,7 +46,7 @@ export async function POST(req: Request) {
     // 只有換頁時 client 才會帶 path，心跳不帶
     if (path) await recordPageView(redis, path);
 
-    await redis.set(`online:${sid}`, Date.now(), { ex: 45 });
+    await redis.set(`online:${sid}`, Date.now(), { ex: 90 });
 
     const [visits, onlineKeys] = await Promise.all([
         redis.get<number>("visits:total"),

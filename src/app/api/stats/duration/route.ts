@@ -2,8 +2,6 @@
 // 接收 navigator.sendBeacon 回報的頁面停留時間
 import { redis, recordDuration } from "@/lib/analytics";
 
-export const runtime = "edge";
-
 const isDev = process.env.NODE_ENV !== "production";
 
 export async function POST(req: Request) {

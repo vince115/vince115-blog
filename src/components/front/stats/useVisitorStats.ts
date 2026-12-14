@@ -33,7 +33,7 @@ function getOrCreateSessionId() {
 }
 
 export function useVisitorStats(options: Options = {}) {
-    const { heartbeatInterval = 15_000 } = options;
+    const { heartbeatInterval = 60_000 } = options;
 
     const [stats, setStats] = useState<VisitorStats>({
         visitors: 0,
@@ -128,7 +128,10 @@ export function useVisitorStats(options: Options = {}) {
     useEffect(() => {
         if (!sid) return;
         stoppedRef.current = false;
-        const timer = setInterval(() => ping(), heartbeatInterval);
+        const timer = setInterval(() => {
+            // 背景分頁不送心跳，省下請求數
+            if (document.visibilityState === "visible") ping();
+        }, heartbeatInterval);
         return () => {
             stoppedRef.current = true;
             clearInterval(timer);
