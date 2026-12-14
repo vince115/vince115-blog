@@ -9,8 +9,7 @@ import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypePrettyCode from "rehype-pretty-code";
-import { createHighlighter } from "shiki";
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { getHighlighter } from "@/lib/highlighter";
 
 // 自訂 MDX 元件
 const CustomLink = (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
@@ -80,7 +79,7 @@ function remarkBlockJs() {
 }
 
 // Cloudflare Workers 禁止執行期產生程式碼（eval、new Function、動態編譯 WASM），
-// 所以不用 next-mdx-remote，而是直接把語法樹轉成 React；Shiki 也改用純 JS 的 regex 引擎
+// 所以不用 next-mdx-remote，而是直接把語法樹轉成 React；程式碼上色見 lib/highlighter.ts
 const processor = unified()
   .use(remarkParse as any)
   .use(remarkMdx as any)
@@ -93,8 +92,7 @@ const processor = unified()
       dark: "one-dark-pro",
     },
     keepBackground: true,
-    getHighlighter: (options: any) =>
-      createHighlighter({ ...options, engine: createJavaScriptRegexEngine({ forgiving: true }) }),
+    getHighlighter: getHighlighter as any,
   });
 
 interface MDXRemoteContentProps {
