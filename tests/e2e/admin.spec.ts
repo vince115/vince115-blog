@@ -1,5 +1,6 @@
+import { createHash, createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { ADMIN, SITE_URL } from "./env.mjs";
+import { ADMIN, S3_URL, SITE_URL, vars } from "./env.mjs";
 
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -21,6 +22,13 @@ test("登入、寫文章、修改、上傳圖片、刪除", async ({ page }) => 
   await page.locator("#login-password").fill(ADMIN.password);
   await page.locator("button[type=submit]").click();
   await expect(page).toHaveURL(/\/admin\/?$/);
+
+  // 登入 token 必須是用測試密鑰簽的，否則代表伺服器載入了別的設定（可能是正式 R2），立刻停止
+  const token = (await page.context().cookies()).find((c) => c.name === "payload-token")!.value;
+  const [head, body, signature] = token.split(".");
+  const secret = createHash("sha256").update(vars.PAYLOAD_SECRET).digest("hex").slice(0, 32);
+  expect(createHmac("sha256", secret).update(`${head}.${body}`).digest("base64url"), "伺服器不是用 E2E 密鑰").toBe(signature);
+
   await page.goto("/admin/analytics");
   await expect(page.getByRole("heading", { name: "訪客數據" })).toBeVisible();
 
@@ -43,6 +51,7 @@ test("登入、寫文章、修改、上傳圖片、刪除", async ({ page }) => 
   });
   expect(upload.status(), await upload.text()).toBe(201);
   const media = (await upload.json()).doc;
+  expect(media.url.startsWith(S3_URL), media.url).toBe(true);
   expect((await api.get(media.url)).status()).toBe(200);
 
   const updated = await api.patch(`/api/posts/${doc.id}`, {

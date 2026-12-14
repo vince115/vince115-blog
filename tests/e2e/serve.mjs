@@ -1,7 +1,9 @@
 // 啟動 E2E 環境：假的 R2 → 建測試資料 → 打包 → 用 Workers 執行環境跑網站
 import { execFileSync, spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { resolve } from "node:path";
+import ts from "typescript";
 import { DATABASE_URL, S3_URL, SITE_URL, vars } from "./env.mjs";
 
 const objects = new Map();
@@ -37,12 +39,21 @@ const run = (command, args) => execFileSync(command, args, { env, stdio: "inheri
 run("pnpm", ["exec", "tsx", "tests/e2e/seed.ts"]);
 if (!process.env.E2E_SKIP_BUILD) run("pnpm", ["cf:build"]);
 
-// 用 --env-file 取代 .dev.vars，避免讀到開發者放在本機的正式金鑰
-const file = "tests/e2e/.vars";
-writeFileSync(file, Object.entries(vars).map(([k, v]) => `${k}="${v}"`).join("\n") + "\n");
+// 在獨立資料夾放設定與測試密鑰。Wrangler 只讀設定檔旁邊的 .dev.vars，
+// 所以不會讀到專案根目錄的 .dev.vars（裡面是正式的 R2 金鑰）
+const dir = resolve("tests/e2e/.run");
+rmSync(dir, { recursive: true, force: true });
+mkdirSync(dir, { recursive: true });
+const { config } = ts.parseConfigFileTextToJson("wrangler.jsonc", readFileSync("wrangler.jsonc", "utf8"));
+config.main = resolve(config.main);
+config.assets.directory = resolve(config.assets.directory);
+delete config.$schema;
+writeFileSync(`${dir}/wrangler.json`, JSON.stringify(config, null, 2));
+writeFileSync(`${dir}/.dev.vars`, Object.entries(vars).map(([k, v]) => `${k}="${v}"`).join("\n") + "\n");
+
 const server = spawn(
   "pnpm",
-  ["exec", "opennextjs-cloudflare", "preview", "--", "--port", new URL(SITE_URL).port, "--env-file", file],
+  ["exec", "opennextjs-cloudflare", "preview", "--config", `${dir}/wrangler.json`, "--port", new URL(SITE_URL).port],
   { env, stdio: "inherit" }
 );
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => server.kill(signal));

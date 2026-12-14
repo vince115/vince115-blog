@@ -51,4 +51,4 @@ next-env.d.ts
 # e2e
 /test-results/
 /playwright-report/
-/tests/e2e/.vars
+/tests/e2e/.run/
