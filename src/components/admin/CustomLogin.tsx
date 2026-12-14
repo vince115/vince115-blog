@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 
 export const CustomLogin: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -94,12 +95,12 @@ export const CustomLogin: React.FC = () => {
                   >
                     密碼
                   </label>
-                  <a
+                  <Link
                     href="/admin/forgot-password"
                     className="text-xs text-violet-400 hover:text-violet-200 transition-colors"
                   >
                     忘記密碼？
-                  </a>
+                  </Link>
                 </div>
                 <input
                   id="login-password"

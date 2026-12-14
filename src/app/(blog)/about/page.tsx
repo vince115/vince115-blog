@@ -2,9 +2,10 @@
 import { getAuthorBySlug } from "@/lib/payload-client";
 import AboutClient from "./AboutClient";
 import { Suspense } from "react";
+import { alternates } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "About", description: "About Me" };
+export const metadata = { title: "About", description: "About Me", alternates: alternates("/about") };
 
 export default async function AboutPage() {
     const author = await getAuthorBySlug("default");

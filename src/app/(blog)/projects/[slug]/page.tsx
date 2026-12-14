@@ -5,7 +5,36 @@ import Link from "next/link";
 import { Wrench } from "lucide-react";
 import MDXRemoteContent from "@/components/front/MDXRemoteContent";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { alternates, siteUrl } from "@/lib/seo";
 import type { Media } from "@/payload-types";
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+    const { slug } = await params;
+    const project = await getProjectBySlug(slug);
+    if (!project) return {};
+
+    const cover = typeof project.cover === "object" ? project.cover?.url : undefined;
+    const images = cover ? [{ url: cover }] : undefined;
+    const description = project.description ?? undefined;
+
+    return {
+        title: project.title,
+        description,
+        alternates: alternates(`/projects/${project.slug}`),
+        openGraph: {
+            title: project.title,
+            description,
+            url: `${siteUrl}/projects/${project.slug}`,
+            images,
+        },
+        twitter: { card: "summary_large_image", title: project.title, description, images },
+    };
+}
 
 // 預先生成所有專案路由
 // 內容存在資料庫，靜態頁面每 60 秒重新產生一次，後台修改才會反映到線上
@@ -40,7 +69,7 @@ export default async function ProjectPage({
     const imageUrl =
         typeof project.cover === "object" && project.cover !== null
             ? (project.cover as Media).url
-            : project.cover;
+            : undefined;
 
     return (
         <div className="max-w-6xl mx-auto px-8 bg-white dark:bg-zinc-800/50 py-12 shadow-sm rounded-md">

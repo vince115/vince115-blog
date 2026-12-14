@@ -2,9 +2,10 @@
 import { getAllPosts, collectTagCounts } from "@/lib/payload-client";
 import Link from "next/link";
 import { toTagSlug } from "@/lib/tags";
+import { alternates } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Tags" };
+export const metadata = { title: "Tags", alternates: alternates("/tags") };
 
 export default async function TagsPage() {
     const posts = await getAllPosts();

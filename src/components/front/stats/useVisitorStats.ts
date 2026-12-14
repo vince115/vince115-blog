@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 export type VisitorStats = {
     visitors: number;
     online: number;
+    available: boolean;
 };
 
 type Options = {
@@ -38,6 +39,7 @@ export function useVisitorStats(options: Options = {}) {
     const [stats, setStats] = useState<VisitorStats>({
         visitors: 0,
         online: 0,
+        available: false,
     });
 
     const sid = useMemo(() => {

@@ -10,6 +10,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -45,6 +46,10 @@
   ],
   "exclude": [
     "node_modules",
-    ".contentlayer"
+    ".contentlayer",
+    ".open-next",
+    "contentlayer.config.ts",
+    "test-payload.ts",
+    "scratch"
   ]
 }

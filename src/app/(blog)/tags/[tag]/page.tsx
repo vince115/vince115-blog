@@ -4,6 +4,8 @@ import { fromTagSlug, toTagSlug } from "@/lib/tags";
 import Link from "next/link";
 import PostCard from "@/components/front/blog/PostCard";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { alternates } from "@/lib/seo";
 
 // 內容存在資料庫，靜態頁面每 60 秒重新產生一次，後台修改才會反映到線上
 export const revalidate = 60;
@@ -22,6 +24,18 @@ export async function generateStaticParams() {
     console.error("Failed to fetch tags in generateStaticParams:", error);
     return [];
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tag: string }>;
+}): Promise<Metadata> {
+  const { tag } = await params;
+  return {
+    title: `#${fromTagSlug(decodeURIComponent(tag))}`,
+    alternates: alternates(`/tags/${tag}`),
+  };
 }
 
 export default async function TagDetail({

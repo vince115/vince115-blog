@@ -1,9 +1,9 @@
 import { getAllPosts } from "@/lib/payload-client";
+import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
   const siteTitle = "vince115 Blog";
   const siteDescription = "Vince 的技術筆記";
 
@@ -16,8 +16,8 @@ export async function GET() {
       return `
     <item>
       <title><![CDATA[${post.title}]]></title>
-      <link>${baseUrl}/blog/${post.slug}</link>
-      <guid>${baseUrl}/blog/${post.slug}</guid>
+      <link>${siteUrl}/blog/${post.slug}</link>
+      <guid>${siteUrl}/blog/${post.slug}</guid>
       <pubDate>${new Date(post.date ?? "").toUTCString()}</pubDate>
       <description><![CDATA[${post.description || ""}]]></description>
     </item>`;
@@ -28,9 +28,9 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${siteTitle}</title>
-    <link>${baseUrl}</link>
+    <link>${siteUrl}</link>
     <description>${siteDescription}</description>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     ${rssItems}
   </channel>

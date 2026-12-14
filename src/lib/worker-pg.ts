@@ -24,7 +24,7 @@ class WorkerPool extends pg.Pool {
     return client;
   }
 
-  // @ts-expect-error 同上
+  // @ts-expect-error 同上，只支援 Promise 用法
   async query(...args: Parameters<pg.Client["query"]>) {
     const client = await this.connect();
     try {

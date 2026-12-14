@@ -1,25 +1,29 @@
+import { FlatCompat } from "@eslint/eslintrc";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  
-  // ✅ 自訂規則（放在最後覆蓋預設）
+const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
+
+export default defineConfig([
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      "react-hooks/preserve-manual-memoization": "off", // 關閉 React Compiler 警告
+      // 既有程式碼大量使用 any，先列為警告，不擋 CI
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
     },
   },
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "scratch/**",
+    "src/migrations/**",
+    "src/payload-types.ts",
+    "src/app/(payload)/admin/importMap.js",
+    "contentlayer.config.ts",
+    "test-payload.ts",
   ]),
 ]);
-
-export default eslintConfig;

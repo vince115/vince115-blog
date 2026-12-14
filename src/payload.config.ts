@@ -3,6 +3,7 @@ import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { siteUrl } from "./lib/seo.ts";
 import { workerPg } from "./lib/worker-pg.ts";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -20,6 +21,9 @@ const isWorker = globalThis.navigator?.userAgent === "Cloudflare-Workers";
 
 // sharp 是原生模組，Workers 無法載入；線上後台上傳圖片時不會產生縮圖
 const sharp = isWorker ? undefined : (await import("sharp")).default;
+
+const databaseUrl = process.env.DATABASE_URL || "";
+const isLocalDatabase = /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl);
 
 const hyperdrive = isWorker
   ? ((await getCloudflareContext({ async: true })).env as { HYPERDRIVE?: { connectionString: string } })
@@ -69,10 +73,8 @@ export default buildConfig({
           connectionString: hyperdrive.connectionString,
         }
       : {
-          connectionString: process.env.DATABASE_URL || "",
-          ssl: {
-            rejectUnauthorized: false,
-          },
+          connectionString: databaseUrl,
+          ssl: isLocalDatabase ? false : { rejectUnauthorized: false },
           max: 10,
         },
   }),
@@ -94,11 +96,12 @@ export default buildConfig({
           secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
         },
         region: "auto",
+        forcePathStyle: true,
         endpoint: process.env.R2_ENDPOINT || "",
       },
     }),
   ],
 
-  cors: [process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"],
-  csrf: [process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"],
+  cors: [siteUrl],
+  csrf: [siteUrl],
 });
