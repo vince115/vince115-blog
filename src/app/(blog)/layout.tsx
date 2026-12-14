@@ -4,13 +4,19 @@ import { ThemeProvider } from "next-themes";
 import Navbar from "@/components/front/Navbar";
 import Footer from "@/components/front/Footer";
 import { Inter } from "next/font/google";
+import { siteUrl } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'),
+  metadataBase: new URL(siteUrl),
   title: "vince115 Blog",
   description: "Vince 的技術筆記",
+  openGraph: {
+    siteName: "vince115 Blog",
+    locale: "zh_TW",
+    type: "website",
+  },
   alternates: {
     types: {
       'application/rss+xml': [{ url: '/feed.xml', title: 'RSS Feed' }],

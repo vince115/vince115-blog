@@ -6,7 +6,10 @@ import { Users, Eye } from "lucide-react";
 
 // 放在 Footer：每一頁都會送出心跳，直接從文章頁進站的訪客也會被計入
 export default function VisitorCounter() {
-    const { visitors, online } = useVisitorStats();
+    const { visitors, online, available } = useVisitorStats();
+
+    // 統計服務沒設定或故障時不顯示，避免出現錯誤的 0
+    if (!available) return null;
 
     return (
         <div

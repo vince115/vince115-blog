@@ -2,7 +2,9 @@ import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
-import sharp from "sharp";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { siteUrl } from "./lib/seo.ts";
+import { workerPg } from "./lib/worker-pg.ts";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Posts } from "./collections/Posts.ts";
@@ -13,6 +15,20 @@ import { Users } from "./collections/Users.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+// 在 Cloudflare Workers 上執行（build 與本機腳本都是 Node.js）
+const isWorker = globalThis.navigator?.userAgent === "Cloudflare-Workers";
+
+// sharp 是原生模組，Workers 無法載入；線上後台上傳圖片時不會產生縮圖
+const sharp = isWorker ? undefined : (await import("sharp")).default;
+
+const databaseUrl = process.env.DATABASE_URL || "";
+const isLocalDatabase = /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl);
+
+const hyperdrive = isWorker
+  ? ((await getCloudflareContext({ async: true })).env as { HYPERDRIVE?: { connectionString: string } })
+      .HYPERDRIVE
+  : undefined;
 
 export default buildConfig({
   sharp,
@@ -49,15 +65,18 @@ export default buildConfig({
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
 
-  // Neon PostgreSQL（使用 pooled 連線字串）
+  // Neon PostgreSQL（使用 pooled 連線字串；Workers 上透過 Hyperdrive 連線）
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || "",
-      ssl: {
-        rejectUnauthorized: false,
-      },
-      max: 10,
-    },
+    pg: hyperdrive ? workerPg : undefined,
+    pool: hyperdrive
+      ? {
+          connectionString: hyperdrive.connectionString,
+        }
+      : {
+          connectionString: databaseUrl,
+          ssl: isLocalDatabase ? false : { rejectUnauthorized: false },
+          max: 10,
+        },
   }),
 
   // Cloudflare R2（S3 相容）
@@ -77,11 +96,12 @@ export default buildConfig({
           secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
         },
         region: "auto",
+        forcePathStyle: true,
         endpoint: process.env.R2_ENDPOINT || "",
       },
     }),
   ],
 
-  cors: [process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"],
-  csrf: [process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"],
+  cors: [siteUrl],
+  csrf: [siteUrl],
 });

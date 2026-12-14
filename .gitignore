@@ -42,3 +42,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# cloudflare
+/.open-next/
+.wrangler/
+.dev.vars*
+
+# e2e
+/test-results/
+/playwright-report/
+/tests/e2e/.run/

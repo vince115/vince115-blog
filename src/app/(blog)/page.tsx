@@ -2,6 +2,9 @@
 import Link from "next/link";
 import { Hand } from "lucide-react";
 import HeroBackgroundCanvas from "@/components/front/hero/HeroBackgroundCanvas";
+import { alternates } from "@/lib/seo";
+
+export const metadata = { alternates: alternates("/") };
 
 export default function HomePage() {
   return (

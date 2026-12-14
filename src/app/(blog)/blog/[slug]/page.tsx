@@ -10,6 +10,7 @@ import PostMessageBoard from "@/components/front/blog/PostMessageBoard";
 import BlogSidebar from "@/components/front/blog/BlogSidebar";
 import { Metadata } from "next";
 import type { Media } from "@/payload-types";
+import { alternates, jsonLd, siteUrl } from "@/lib/seo";
 
 export async function generateMetadata({
     params,
@@ -20,7 +21,6 @@ export async function generateMetadata({
     const post = await getPostBySlug(slug);
     if (!post) return {};
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
     const coverUrl =
         typeof post.cover === "object" && post.cover !== null
             ? (post.cover as Media).url ?? undefined
@@ -30,14 +30,14 @@ export async function generateMetadata({
     return {
         title: post.title,
         description: post.description ?? undefined,
-        alternates: { canonical: `/blog/${post.slug}` },
+        alternates: alternates(`/blog/${post.slug}`),
         authors: [{ name: "Vince" }],
         openGraph: {
             title: post.title,
             description: post.description ?? undefined,
             type: "article",
             publishedTime: post.date ?? undefined,
-            url: `${baseUrl}/blog/${post.slug}`,
+            url: `${siteUrl}/blog/${post.slug}`,
             images: ogImage,
         },
         twitter: {
@@ -80,8 +80,26 @@ export default async function BlogPost({
     const prevPost = index > 0 ? posts[index - 1] : null;
     const nextPost = index < posts.length - 1 ? posts[index + 1] : null;
 
+    const postUrl = `${siteUrl}/blog/${post.slug}`;
+    const cover = typeof post.cover === "object" ? post.cover?.url : undefined;
+
     return (
         <section className="py-12">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={jsonLd({
+                    "@type": "BlogPosting",
+                    headline: post.title,
+                    description: post.description ?? undefined,
+                    image: cover ?? undefined,
+                    datePublished: post.date,
+                    dateModified: post.updatedAt,
+                    inLanguage: "zh-Hant",
+                    url: postUrl,
+                    mainEntityOfPage: postUrl,
+                    author: { "@type": "Person", name: "Vince Lo", url: `${siteUrl}/about` },
+                })}
+            />
             <div className="max-w-6xl mx-auto px-0 sm:px-6">
                 <div className="flex flex-col md:flex-row gap-12">
                     {/* 左側：分類標籤側邊欄（手機版移到文章下方） */}

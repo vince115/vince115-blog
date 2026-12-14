@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blog",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "blog" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "vince115-blog-opennext-cache" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // 資料庫連線（Neon）。localConnectionString 只是讓部署工具通過檢查的假值；
+  // 本機預覽時用環境變數 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE 指定真正的連線字串
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "47ce83fdbe6344ed897df88caf62d98e",
+      "localConnectionString": "postgresql://user:password@localhost:5432/unused"
+    }
+  ],
+  "observability": { "enabled": true }
+}

@@ -9,8 +9,18 @@ export const redis = hasKV
     ? new Redis({
         url: process.env.KV_REST_API_URL!,
         token: process.env.KV_REST_API_TOKEN!,
+        retry: { retries: 1 },
     })
     : null;
+
+// 統計服務沒有回應時盡快放棄，不要讓請求一直掛著
+export function withTimeout<T>(work: Promise<T>, ms = 3000): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`超過 ${ms}ms 沒有回應`)), ms);
+    });
+    return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
 
 // 每日數據保留天數
 const TTL = 60 * 60 * 24 * 120;
@@ -77,7 +87,7 @@ function parseReferrer(ref: string, req: Request) {
 export async function recordVisit(r: Redis, req: Request, sid: string, ref: string) {
     const d = dayKey();
     const ua = req.headers.get("user-agent") || "";
-    const country = req.headers.get("x-vercel-ip-country") || "Unknown";
+    const country = req.headers.get("cf-ipcountry") || "Unknown";
     const referrer = parseReferrer(ref, req) || "(direct)";
 
     const p = r.pipeline();

@@ -29,7 +29,8 @@ export async function getPostBySlug(slug: string) {
   const payload = await getPayloadClient();
   const result = await payload.find({
     collection: "posts",
-    where: { slug: { equals: slug } },
+    // Local API 不套用存取權限，要自己排除草稿
+    where: { and: [{ slug: { equals: slug } }, { status: { equals: "published" } }] },
     depth: 1,
     limit: 1,
   });
@@ -54,14 +55,15 @@ export async function getProjectBySlug(slug: string) {
   const payload = await getPayloadClient();
   const result = await payload.find({
     collection: "projects",
-    where: { slug: { equals: slug } },
+    // Local API 不套用存取權限，要自己排除草稿
+    where: { and: [{ slug: { equals: slug } }, { status: { equals: "published" } }] },
     depth: 1,
     limit: 1,
   });
   return result.docs[0] as Project | undefined;
 }
 
-export async function getPostsByProjectId(projectId: string) {
+export async function getPostsByProjectId(projectId: Project["id"]) {
   const payload = await getPayloadClient();
   const result = await payload.find({
     collection: "posts",

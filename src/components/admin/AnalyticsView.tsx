@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { AdminViewServerProps } from "payload";
 import { DefaultTemplate } from "@payloadcms/next/templates";
-import { redis, getAnalytics, type AnalyticsSummary, type Ranked } from "@/lib/analytics";
+import { redis, getAnalytics, withTimeout, type AnalyticsSummary, type Ranked } from "@/lib/analytics";
 
 const RANGES = [7, 30, 90];
 
@@ -112,7 +112,16 @@ export async function AnalyticsView({ initPageResult, params, searchParams }: Ad
     if (!req.user) redirect("/admin/login");
 
     const range = RANGES.includes(Number(searchParams?.range)) ? Number(searchParams?.range) : 7;
-    const data = redis ? await getAnalytics(redis, range) : null;
+    let data: AnalyticsSummary | null = null;
+    let failed = false;
+    if (redis) {
+        try {
+            data = await withTimeout(getAnalytics(redis, range), 8000);
+        } catch (error) {
+            console.error("讀取訪客數據失敗：", error);
+            failed = true;
+        }
+    }
 
     return (
         <DefaultTemplate
@@ -145,7 +154,9 @@ export async function AnalyticsView({ initPageResult, params, searchParams }: Ad
                     </div>
                 </div>
 
-                {!data ? (
+                {failed ? (
+                    <div className={card}>暫時連不上 Redis，讀不到訪客數據，請稍後再試。網站本身不受影響。</div>
+                ) : !data ? (
                     <div className={card}>
                         尚未設定 Redis（<code>KV_REST_API_URL</code> / <code>KV_REST_API_TOKEN</code>），
                         無法讀取訪客數據。本機開發環境也不會記錄。

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 這個名稱就是舊網址的前綴，只放轉址，不要拿來部署網站
+  "name": "vince115-blog",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // 以前部署網站時留下的遷移紀錄，拿掉會無法部署
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "observability": { "enabled": false }
+}

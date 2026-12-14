@@ -4,7 +4,7 @@ import { ALL_POSTS_ICON as AllIcon, CATEGORIES } from "@/config/categories";
 
 interface Post {
     category?: string;
-    tags?: { id?: string; value?: string | null }[] | null;
+    tags?: { id?: string | null; value?: string | null }[] | null;
 }
 
 export default function BlogSidebar({ 
