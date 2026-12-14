@@ -6,7 +6,8 @@ if (!["localhost", "127.0.0.1"].includes(new URL(DATABASE_URL).hostname)) {
 }
 
 export const SITE_URL = "http://localhost:8799";
-export const S3_URL = "http://localhost:9100";
+// 用 IP：Linux 上的 Workers 執行環境解析不了 localhost
+export const S3_URL = "http://127.0.0.1:9100";
 export const ADMIN = { email: "e2e@example.test", password: "e2e-only-password" };
 
 export const vars = {
