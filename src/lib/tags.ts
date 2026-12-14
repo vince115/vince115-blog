@@ -1,9 +1,16 @@
 // src/lib/tags.ts
 export const toTagSlug = (name: string) =>
-    name.trim().toLowerCase().replace(/\s+/g, "-");
+    // 斜線會被當成網址層級，所以和空白一樣換成連字號
+    name.trim().toLowerCase().replace(/[\s/]+/g, "-");
 
-export const fromTagSlug = (slug: string) =>
-    slug.replace(/-/g, " ");
+// Next 傳進來的動態參數還是編碼過的（例如中文），要先解碼
+export const fromTagSlug = (slug: string) => {
+    try {
+        return decodeURIComponent(slug).replace(/-/g, " ");
+    } catch {
+        return slug;
+    }
+};
 
 export function collectTagCounts(tagsList: string[][]) {
     const map = new Map<string, number>();

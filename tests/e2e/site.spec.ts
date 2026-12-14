@@ -15,6 +15,14 @@ test("列表、分類、標籤與分頁", async ({ page }) => {
   await expect(cards).toHaveCount(1);
   await page.goto("/tags/next.js");
   await expect(cards).toHaveCount(7);
+
+  // 中文與含斜線的標籤，從標籤總覽點進去
+  for (const name of ["UI/UX", "互動設計"]) {
+    await page.goto("/tags");
+    await page.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(/\/tags\/.+/);
+    await expect(cards).toHaveCount(1);
+  }
 });
 
 test("文章頁的 SEO 資訊都用正式網址", async ({ page }) => {

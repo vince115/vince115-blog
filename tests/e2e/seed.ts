@@ -30,7 +30,7 @@ async function main() {
         date: `2026-01-0${i}`,
         category: i === 1 ? "travel" : "tech",
         project: i === 1 ? project.id : undefined,
-        tags: [{ value: i === 1 ? "UI/UX" : "Next.js" }],
+        tags: i === 1 ? [{ value: "UI/UX" }, { value: "互動設計" }] : [{ value: "Next.js" }],
         content: "# 內文\n\n```ts\nconst a = 1\n```",
       },
     });

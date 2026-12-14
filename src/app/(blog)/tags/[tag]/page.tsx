@@ -33,7 +33,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tag } = await params;
   return {
-    title: `#${fromTagSlug(decodeURIComponent(tag))}`,
+    title: `#${fromTagSlug(tag)}`,
     alternates: alternates(`/tags/${tag}`),
   };
 }
