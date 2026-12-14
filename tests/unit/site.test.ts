@@ -33,3 +33,8 @@ test("MDX：運算式與 import 一律不執行", async () => {
   const html = await render('import x from "y"\n\n前 {globalThis.process.version} 後\n\n<div title={evil()}>x</div>');
   assert.ok(html.includes("前  後") && html.includes("<div>x</div>"), html);
 });
+
+test("MDX：沒收錄的語言顯示成純文字，不會出錯", async () => {
+  const html = await render("```cobol\nDISPLAY 1\n```");
+  assert.ok(html.includes("DISPLAY 1"), html);
+});

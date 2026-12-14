@@ -47,6 +47,14 @@ CI 只做檢查，不部署，所以不需要把 Cloudflare 金鑰放到 GitHub�
 
 `vercel.json` 已停用 Vercel 的自動部署，避免產生第二份相同內容的網站。
 
+### 部署出現「Script startup exceeded CPU time limit」
+
+Worker 啟動時要在 1 秒內解析完所有程式碼，產物太大就會被 Cloudflare 拒絕（線上版本不受影響）。2026-12-14 發生過一次，原因是打包了 Shiki 的全部語言。目前啟動約 0.4 到 0.6 秒。
+
+- 先確認啟動時間而不上線：`pnpm cf:build && npx wrangler versions upload`
+- 找出佔空間的套件：查看 `.open-next/server-functions/default/handler.mjs.meta.json`
+- 新增程式碼上色語言時，只在 `src/lib/highlighter.ts` 加需要的那幾種
+
 ### 資料表變更
 
 正式站不會自動修改資料表。修改 collection 欄位時，先用 `pnpm payload migrate:create` 產生 migration，在測試資料庫驗證，並在部署**之前**對正式資料庫執行 `pnpm payload migrate`。執行前先在 Neon 建立一個 branch 當備份。
