@@ -19,13 +19,20 @@ async function run() {
   // 可沿用既有的媒體（例如專案封面），否則上傳新檔
   const media = spec.coverMediaId
     ? await payload.findByID({ collection: "media", id: spec.coverMediaId })
-    : await payload.create({ collection: "media", data: { alt: spec.coverAlt }, filePath: spec.coverPath });
-  console.log("media", media.id, media.url);
+    : spec.coverPath
+      ? await payload.create({ collection: "media", data: { alt: spec.coverAlt }, filePath: spec.coverPath })
+      : undefined;
+  if (media) console.log("media", media.id, media.url);
 
-  const project = await payload.find({ collection: "projects", where: { slug: { equals: spec.projectSlug } }, limit: 1 });
-  const projectId = project.docs[0]?.id;
+  // 沒有對應專案的文章不填 projectSlug；填了卻找不到就報錯，避免漏掉關聯
+  const project = spec.projectSlug
+    ? await payload.find({ collection: "projects", where: { slug: { equals: spec.projectSlug } }, limit: 1 })
+    : undefined;
+  const projectId = project?.docs[0]?.id;
+  if (spec.projectSlug && !projectId) throw new Error(`project ${spec.projectSlug} not found`);
 
-  let content = fs.readFileSync(spec.contentPath, "utf-8").replace("__SCREENSHOT__", media.url as string);
+  let content = fs.readFileSync(spec.contentPath, "utf-8");
+  if (media) content = content.replace("__SCREENSHOT__", media.url as string);
   for (const [placeholder, img] of Object.entries(spec.images ?? {}) as [string, { path: string; alt: string }][]) {
     const m = await payload.create({ collection: "media", data: { alt: img.alt }, filePath: img.path });
     console.log("media", m.id, m.url);
@@ -43,11 +50,11 @@ async function run() {
       category: spec.category,
       project: projectId,
       tags: spec.tags.map((value: string) => ({ value })),
-      cover: media.id,
+      cover: media?.id,
       content,
     },
   });
-  console.log("post", post.id, post.slug, "project", projectId);
+  console.log("post", post.id, post.slug, post.status, "project", projectId);
   process.exit(0);
 }
 run().catch((e) => { console.error(e); process.exit(1); });

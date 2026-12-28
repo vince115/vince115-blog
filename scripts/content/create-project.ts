@@ -1,5 +1,7 @@
 // usage: tsx scripts/content/create-project.ts <spec.json>
-// spec: { title, slug, date, description, tags[], url, externalUrl, content, coverPath, coverAlt }
+// spec: { title, slug, status, date, description, tags[], url, externalUrl, content | contentPath,
+//         coverMediaId | coverPath + coverAlt }
+// status 預設為 draft。/api/media 是公開的，未公開的專案請先不要給封面
 import * as dotenv from "dotenv";
 import * as fs from "fs";
 import * as path from "path";
@@ -16,25 +18,27 @@ async function run() {
 
   const media = spec.coverMediaId
     ? await payload.findByID({ collection: "media", id: spec.coverMediaId })
-    : await payload.create({ collection: "media", data: { alt: spec.coverAlt }, filePath: spec.coverPath });
-  console.log("media", media.id, media.url);
+    : spec.coverPath
+      ? await payload.create({ collection: "media", data: { alt: spec.coverAlt }, filePath: spec.coverPath })
+      : undefined;
+  if (media) console.log("media", media.id, media.url);
 
   const project = await payload.create({
     collection: "projects",
     data: {
       title: spec.title,
       slug: spec.slug,
-      status: "published",
+      status: spec.status ?? "draft",
       date: spec.date,
       description: spec.description,
       tags: spec.tags.map((value: string) => ({ value })),
-      cover: media.id,
+      cover: media?.id,
       url: spec.url,
       externalUrl: spec.externalUrl,
-      content: spec.content,
+      content: spec.contentPath ? fs.readFileSync(spec.contentPath, "utf-8") : spec.content,
     },
   });
-  console.log("project", project.id, project.slug);
+  console.log("project", project.id, project.slug, project.status);
   process.exit(0);
 }
 run().catch((e) => { console.error(e); process.exit(1); });
