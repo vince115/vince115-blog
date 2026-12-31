@@ -14,7 +14,7 @@
     "content:project": "tsx scripts/content/create-project.ts",
     "content:covers": "tsx scripts/content/set-project-covers.ts",
     "content:media": "tsx scripts/content/upload-media.ts",
-    "cf:build": "NEXT_PUBLIC_SITE_URL=${SITE_URL:-https://blog.vince115.workers.dev} opennextjs-cloudflare build && node scripts/strip-worker-env.mjs",
+    "cf:build": "NEXT_PUBLIC_SITE_URL=${SITE_URL:-https://blog.vince115.workers.dev} opennextjs-cloudflare build && node scripts/strip-worker-env.mjs && node scripts/scope-worker-promises.mjs",
     "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "pnpm cf:build && opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",

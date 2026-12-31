@@ -29,6 +29,8 @@
 
 打包工具會把 `.env*` 的內容寫進產物，`scripts/strip-worker-env.mjs` 會移除其中所有非 `NEXT_PUBLIC_` 的值。請一律使用 `pnpm cf:build` 或 `pnpm cf:deploy`，不要直接執行 `opennextjs-cloudflare deploy`。
 
+`scripts/scope-worker-promises.mjs` 會修改打包後的 Next 與 Payload，讓進行中的 promise 只在同一個請求內共用。升級這兩個套件後如果打包失敗並顯示「程式碼有變」，要更新腳本裡的比對規則。
+
 ## 部署
 
 CI 只做檢查，不部署，所以不需要把 Cloudflare 金鑰放到 GitHub。
@@ -54,6 +56,13 @@ Worker 啟動時要在 1 秒內解析完所有程式碼，產物太大就會被 
 - 先確認啟動時間而不上線：`pnpm cf:build && npx wrangler versions upload`
 - 找出佔空間的套件：查看 `.open-next/server-functions/default/handler.mjs.meta.json`
 - 新增程式碼上色語言時，只在 `src/lib/highlighter.ts` 加需要的那幾種
+
+### 後台改了內容，線上卻沒更新
+
+文章與專案頁在有人瀏覽時於背景重新產生，最快約 60 秒後生效。用 `npx wrangler tail blog --format json` 查看 `HEAD` 請求：
+
+- `This promise was created by a request that has since ended`：前一個請求被終止後留下的 promise 卡住後續更新。2026-12-21 修正，見 `scripts/scope-worker-promises.mjs`。
+- `exceededCpu`：重新產生一頁約需 70 到 470 ms CPU，超過方案上限時會被終止。系統會自動重試；如果經常發生，需要提高 CPU 上限（升級方案）或減少頁面的運算量。
 
 ### 資料表變更
 

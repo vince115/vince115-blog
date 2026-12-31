@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { SITE_URL } from "./env.mjs";
+import pg from "pg";
+import { DATABASE_URL, SITE_URL } from "./env.mjs";
 
 test("列表、分類、標籤與分頁", async ({ page }) => {
   const cards = page.locator("main a[href^='/blog/e2e-post-']");
@@ -59,4 +61,27 @@ test("沒有統計金鑰時網站正常，計數器隱藏", async ({ page }) => 
   expect(await (await stats).json()).toMatchObject({ available: false });
   await expect(page.getByLabel("visitor statistics")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("更新頁面的請求被強制終止後，下一次仍能更新", async ({ request }) => {
+  const path = "/blog/e2e-post-3";
+  const { preview } = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"));
+  const revalidate = (headers = {}) =>
+    request.head(path, { headers: { "x-prerender-revalidate": preview.previewModeId, ...headers } });
+  expect((await revalidate()).status()).toBe(200);
+
+  const db = new pg.Client({ connectionString: DATABASE_URL });
+  await db.connect();
+  try {
+    // 鎖住資料表，讓更新停在查詢資料庫時被終止
+    await db.query("BEGIN; LOCK TABLE posts IN ACCESS EXCLUSIVE MODE");
+    expect((await revalidate({ "x-e2e-kill-after": "1500" })).status()).toBe(503);
+    await db.query("ROLLBACK");
+
+    await db.query("UPDATE posts SET title = '更新後的標題' WHERE slug = 'e2e-post-3'");
+    expect((await revalidate()).status()).toBe(200);
+    expect(await (await request.get(path)).text()).toContain("更新後的標題");
+  } finally {
+    await db.end();
+  }
 });

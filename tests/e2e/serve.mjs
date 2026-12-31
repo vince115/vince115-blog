@@ -45,7 +45,7 @@ const dir = resolve("tests/e2e/.run");
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 const { config } = ts.parseConfigFileTextToJson("wrangler.jsonc", readFileSync("wrangler.jsonc", "utf8"));
-config.main = resolve(config.main);
+config.main = resolve("tests/e2e/worker.mjs"); // 包住正式入口，多了模擬中斷的功能
 config.assets.directory = resolve(config.assets.directory);
 delete config.$schema;
 writeFileSync(`${dir}/wrangler.json`, JSON.stringify(config, null, 2));
